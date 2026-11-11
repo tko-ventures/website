@@ -1,0 +1,441 @@
+---
+interface Props {
+  mode?: "hero" | "full";
+  start?: string;
+}
+const { mode = "full", start } = Astro.props;
+---
+
+<figure class:list={["replay", `replay-${mode}`]} data-court-replay data-mode={mode} data-start={start}>
+  <div class="stage brackets">
+    <canvas role="img" aria-label="Top-down court replay of a simulated basketball possession"></canvas>
+    <div class="hud tl">
+      <span class="live" aria-hidden="true"></span>
+      <span data-title>Loading possessions…</span>
+    </div>
+    <div class="hud tr mono" data-clock></div>
+    <div class="hud bl mono" data-caption></div>
+    <div class="hud br mono"><span class="badge">Simulated tracking data</span></div>
+    <p class="error">The replay could not load its data.</p>
+  </div>
+
+  {
+    mode === "full" && (
+      <div class="controls">
+        <div class="transport">
+          <button type="button" class="play" data-toggle-play aria-label="Pause">
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+          </button>
+          <div class="track">
+            <input type="range" data-scrub min="0" max="1000" value="0" aria-label="Position in the possession" />
+            <div class="ticks" data-ticks aria-hidden="true" />
+          </div>
+          <span class="mono time" data-time>0.0 s</span>
+        </div>
+
+        <div class="chips" data-chips role="group" aria-label="Possession" />
+
+        <div class="panel">
+          <div class="note-block">
+            <p class="mono labels" data-labels />
+            <p class="note" data-note />
+            <div class="legend mono">
+              <span><i class="sw home" />Home</span>
+              <span><i class="sw away" />Away</span>
+              <span><i class="sw ball" />Ball</span>
+              <span><i class="sw open" />Most open attacker</span>
+            </div>
+          </div>
+          <dl class="readout">
+            <div>
+              <dt>Most open attacker</dt>
+              <dd class="mono" data-open>–</dd>
+            </div>
+            <div>
+              <dt>Mean gap to nearest defender</dt>
+              <dd class="mono" data-gap>–</dd>
+            </div>
+            <div>
+              <dt>Offence spacing (hull area)</dt>
+              <dd class="mono" data-spacing>–</dd>
+            </div>
+          </dl>
+          <div class="opts">
+            <label><input type="checkbox" data-opt="coverage" checked /> Nearest-defender lines</label>
+            <label><input type="checkbox" data-opt="trails" checked /> Two-second trails</label>
+          </div>
+        </div>
+      </div>
+    )
+  }
+</figure>
+
+<script>
+  import { mountReplays } from "../lib/replay";
+  mountReplays();
+</script>
+
+<style>
+  .replay {
+    margin: 0;
+  }
+
+  .stage {
+    position: relative;
+    border-radius: var(--radius);
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+
+  canvas {
+    width: 100%;
+    aspect-ratio: 2960 / 1660;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  .is-ready canvas {
+    opacity: 1;
+    aspect-ratio: auto;
+  }
+
+  .hud {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: var(--text-2);
+    pointer-events: none;
+  }
+
+  .tl {
+    top: 14px;
+    left: 18px;
+    font-weight: 550;
+    color: var(--text);
+  }
+
+  .tr {
+    top: 14px;
+    right: 18px;
+  }
+
+  .bl {
+    bottom: 14px;
+    left: 18px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: rgb(10 11 13 / 0.8);
+    color: var(--text);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .bl:global(.on) {
+    opacity: 1;
+    transform: none;
+  }
+
+  .br {
+    bottom: 14px;
+    right: 18px;
+  }
+
+  .badge {
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid rgb(255 209 102 / 0.35);
+    color: var(--ball);
+    background: rgb(10 11 13 / 0.7);
+    font-size: 0.7rem;
+    letter-spacing: 0.02em;
+  }
+
+  .live {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+
+  .is-playing .live {
+    background: var(--accent);
+    box-shadow: 0 0 0 0 rgb(255 107 26 / 0.6);
+    animation: pulse 1.6s infinite;
+  }
+
+  @keyframes pulse {
+    70% {
+      box-shadow: 0 0 0 7px rgb(255 107 26 / 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgb(255 107 26 / 0);
+    }
+  }
+
+  .error {
+    display: none;
+    position: absolute;
+    inset: 0;
+    place-content: center;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .is-error .error {
+    display: grid;
+  }
+
+  @media (max-width: 560px) {
+    .tr,
+    .br {
+      display: none;
+    }
+  }
+
+  /* Controls */
+  .controls {
+    display: grid;
+    gap: 18px;
+    margin-top: 18px;
+  }
+
+  .transport {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .play {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--accent);
+    color: #120802;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .play svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+
+  .i-pause {
+    display: none;
+  }
+
+  .is-playing .i-pause {
+    display: block;
+  }
+
+  .is-playing .i-play {
+    display: none;
+  }
+
+  .track {
+    position: relative;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    margin: 0;
+    height: 28px;
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+    background: transparent;
+  }
+
+  .ticks {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 50%;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .ticks :global(span) {
+    position: absolute;
+    top: 7px;
+    width: 2px;
+    height: 7px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: var(--muted);
+  }
+
+  .ticks :global(span.shot) {
+    background: var(--ball);
+    height: 9px;
+  }
+
+  .time {
+    font-size: 0.82rem;
+    color: var(--muted);
+    min-width: 4.5em;
+    text-align: right;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chips :global(button) {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    background: transparent;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .chips :global(button:hover) {
+    border-color: var(--text-2);
+    color: var(--text);
+  }
+
+  .chips :global(button[aria-pressed="true"]) {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .panel {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 18px 32px;
+    padding: 22px 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .note-block {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+
+  .labels {
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    min-height: 1.2em;
+  }
+
+  .note {
+    color: var(--text-2);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sw {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .sw.home {
+    background: var(--accent);
+  }
+
+  .sw.away {
+    border: 2px solid var(--away);
+  }
+
+  .sw.ball {
+    background: var(--ball);
+    width: 8px;
+    height: 8px;
+  }
+
+  .sw.open {
+    border: 2px solid var(--ok);
+  }
+
+  .readout {
+    margin: 0;
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
+
+  .readout div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .readout dt {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .readout dd {
+    margin: 0;
+    font-size: 0.92rem;
+    white-space: nowrap;
+  }
+
+  .opts {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    font-size: 0.9rem;
+    color: var(--text-2);
+  }
+
+  .opts label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  .opts input {
+    accent-color: var(--accent);
+    width: 16px;
+    height: 16px;
+  }
+
+  @media (max-width: 760px) {
+    .panel {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,718 @@
+---
+import Base from "../../layouts/Base.astro";
+import CourtReplay from "../../components/CourtReplay.astro";
+import PixelsToCourt from "../../components/PixelsToCourt.astro";
+
+const REPO = "https://github.com/tko-ventures/basketball-game-analyzer";
+const DEMO = "https://basketball-analyzer-demo.vercel.app/en/";
+
+const stats = [
+  { v: "0.648", k: "HOTA on the held-out game", s: "Baseline with public models and no PLK training, scored on gold v0" },
+  { v: "0.91", k: "Person detection AP50", s: "On 100 box-gold frames, dev and held-out alike" },
+  { v: "752 → 190", k: "Track fragments", s: "ByteTrack against SAM 2.1 for about 156 people on 12 shots" },
+  { v: "87%", k: "Re-ID across camera cuts", s: "Rank-1 for a numbered player found in another shot; chance is 27%" },
+];
+
+const hard = [
+  { h: "The camera never stops", p: "Broadcast cameras pan, zoom and cut. Replays, close-ups and graphics are mixed into the feed, so the court must be found again on every frame of every shot." },
+  { h: "Polish halls are not NBA arenas", p: "Floor paint, sponsor logos and lighting differ from hall to hall. The public court model maps one PLK arena well and fails in the others." },
+  { h: "Numbers are tiny", p: "On 1080p highlights a far-side jersey number is a few pixels tall, often half turned, with a sponsor logo next to it." },
+  { h: "Identity must survive contact", p: "Ten players in matching kits cross, screen and stack up in the paint. A tracker that swaps two teammates turns every statistic downstream into fiction." },
+];
+
+const layers = [
+  { id: "L0", h: "Ingest and shots", p: "Cut detection and camera tags keep only the central wide camera.", s: "done" },
+  { id: "L1", h: "Court homography", p: "33 court landmarks per frame, RANSAC fit to FIBA geometry, smoothed within a shot and never across a cut.", s: "now" },
+  { id: "L2", h: "Detection", p: "Players, referees, ball, rim and number boxes; foot points outside the court are dropped.", s: "baseline" },
+  { id: "L3", h: "Team", p: "SigLIP embeddings of torso crops, UMAP and k-means into two kits, fitted per clip.", s: "baseline" },
+  { id: "L3b", h: "Appearance", p: "A 512-number re-ID embedding per box, the evidence that keeps an identity across occlusion and cuts.", s: "probed" },
+  { id: "L4", h: "Tracking and linking", p: "Short tracklets, then an offline linking pass under the rule of five players per team on the floor.", s: "baseline" },
+  { id: "L5", h: "Number and identity", p: "Jersey numbers read every 5th frame, confirmed by agreement and restricted to the team's roster.", s: "baseline" },
+  { id: "L6", h: "2D positions", p: "Ground points projected to metres, then path cleaning. The output is the tracking2d format the replay below reads.", s: "baseline" },
+  { id: "L7", h: "Ball and possession", p: "Ball in flight, holder, shots made and missed. Built last.", s: "planned" },
+];
+
+const status: Record<string, string> = {
+  done: "Done",
+  now: "Fine-tuning now",
+  baseline: "Baseline measured",
+  probed: "Probed",
+  planned: "Planned",
+};
+
+const findings = [
+  {
+    n: "01",
+    h: "Build the gold set first",
+    p: "Four games and twelve central shots: tracks, teams, jersey numbers where legible, and 100 box-gold frames. One game is held out and scored once per milestone. An earlier prototype had identity heuristics that were never measured. This time the baseline was scored before anyone tuned anything.",
+  },
+  {
+    n: "02",
+    h: "A better tracker for $3.60",
+    p: "ByteTrack on the public detector's boxes broke about 156 people into 752 tracklets. SAM 2.1, run on a rented L40S, brought that down to 190, and made labelling feasible. The whole prefill cost $3.60 of GPU time, logged job by job.",
+  },
+  {
+    n: "03",
+    h: "Draw the answer back onto the picture",
+    p: "The public court model maps Warsaw's hall well. In Sosnowiec it is shifted by a consistent amount, which RANSAC cannot detect, and in Sopot it mostly fails. We found this by drawing the FIBA lines back onto the frames, not from a residual. The fix is a per-hall fine-tune, with a person correcting only the flagged points on one keyframe per shot, in a single session of about 20 minutes.",
+  },
+  {
+    n: "04",
+    h: "Constraints are cheap accuracy",
+    p: "A jersey number that is not on that team's roster for that season is no longer shown. That one rule removed 60 wrongly labelled boxes, taking wrong number boxes in the demo from 195 to 135. The remaining errors, mostly 2 read as 8, are for the number-reader fine-tune.",
+  },
+  {
+    n: "05",
+    h: "Pick the encoder by measuring",
+    p: "Six published re-ID encoders were probed on the gold set. The one trained on sports broadcasts found the right teammate 86% of the time one second later and 87% of the time across camera cuts. Pedestrian encoders scored 49 to 61% across cuts, below a plain pixel-distance reference at short range.",
+  },
+  {
+    n: "06",
+    h: "Size the work to the human",
+    p: "The budget for a person's labelling was 90 minutes in total. A timed dry run took 30 minutes for 9 of 16 tracks in one shot, so the plan changed: an AI agent does every first pass, keeps an auditable log of every operation, and the person's review goes to the held-out game.",
+  },
+];
+
+const metrics = [
+  { split: "Dev, 9 shots", hota: "0.602", idf1: "0.664", mota: "0.719", ap: "0.910", num: "0.478" },
+  { split: "Held-out, 3 shots", hota: "0.648", idf1: "0.710", mota: "0.768", ap: "0.911", num: "0.577" },
+];
+
+const next = [
+  { m: "M3", h: "Court model per PLK hall", p: "Fine-tuned keypoints, with reprojection error reported per arena." },
+  { m: "M4", h: "Detector fine-tune", p: "A bake-off between RF-DETR Large, YOLO26 and DEIM on one split, then ONNX export to run on the Mac." },
+  { m: "M6", h: "Tracking with appearance", p: "BoT-SORT with camera-motion compensation and re-ID, plus the linking pass." },
+  { m: "M7", h: "Numbers and game-level identity", p: "A number reader trained on PLK crops, with votes pooled across every shot of a game." },
+  { m: "M8–9", h: "Positions, ball and possession", p: "Ankle ground points, the export contract, the ball and its holder." },
+];
+
+const stack = [
+  "RF-DETR", "SAM 2.1", "SigLIP + UMAP", "ByteTrack", "BoT-SORT", "Roboflow reid / OSNet", "SmolVLM", "supervision", "sports", "Modal (L40S)", "Apple M1 Max", "Python 3.12 · uv",
+];
+---
+
+<Base
+  title="Case study: reading a basketball game from the TV camera · TKO Ventures"
+  description="How TKO Ventures built an offline computer vision pipeline that maps every player in broadcast basketball footage onto a 2D FIBA court, with team, identity and jersey number, measured against a gold set."
+>
+  <article>
+    <header class="cs-hero">
+      <div class="wrap">
+        <a class="back mono" href="/#work">← All work</a>
+        <span class="eyebrow">Case study · Sports analytics</span>
+        <h1>Reading a basketball game from the TV camera.</h1>
+        <p class="lede">
+          A computer vision pipeline that takes broadcast footage of ORLEN Basket Liga games, Poland's top
+          league, and puts every player on a flat 28 × 15 m court with his team, track and jersey number. The aim
+          is positional data a coaching staff can use to prepare, from footage they already have.
+        </p>
+        <dl class="meta">
+          <div><dt>Input</dt><dd>Broadcast main camera, 1080p at 50 fps</dd></div>
+          <div><dt>Output</dt><dd>Players and ball on a FIBA court, in metres</dd></div>
+          <div><dt>Mode</dt><dd>Offline, after the game</dd></div>
+          <div><dt>Status</dt><dd><span class="pill">In progress</span> Baseline measured, court fine-tune underway</dd></div>
+        </dl>
+      </div>
+    </header>
+
+    <section class="stats-band">
+      <div class="wrap">
+        <dl class="stats">
+          {
+            stats.map((s) => (
+              <div>
+                <dd class="mono">{s.v}</dd>
+                <dt>{s.k}</dt>
+                <p>{s.s}</p>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="fine muted">
+          Scores are on gold v0, which our AI agent labelled, starting from the same public models the baseline
+          uses. That biases absolute numbers upwards, so we use them to compare approaches. Gold v1 adds human
+          review of the held-out game.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap two">
+        <div class="section-head">
+          <span class="eyebrow">The problem</span>
+          <h2>Positional data, without installing a single camera.</h2>
+          <p>
+            Optical tracking installed in an arena is expensive, and few European clubs have it. Every PLK game is
+            already filmed for TV, though. If the broadcast feed can be turned into reliable positions, a club gets
+            tracking data for its own games and for every opponent it scouts.
+          </p>
+        </div>
+        <ul class="hard">
+          {
+            hard.map((h) => (
+              <li>
+                <h3>{h.h}</h3>
+                <p>{h.p}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">Pixels to metres</span>
+          <h2>The court is the coordinate system.</h2>
+          <p>
+            A keypoint model finds court landmarks in each frame, and a homography maps the floor plane from
+            image pixels to centimetres on a FIBA court. A player's foot point goes through the same mapping, so a
+            box in the picture becomes a position on the floor.
+          </p>
+        </div>
+        <PixelsToCourt />
+        <p class="fine muted">
+          Illustration drawn from one frame of a simulated possession. Orange rings are court landmarks; brackets
+          are player detections labelled with team and number.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">Architecture</span>
+          <h2>Nine layers, each one swappable.</h2>
+          <p>
+            Every stage writes its output to disk under a hash of its config. A new detector or tracker goes in as
+            a backend plus a config, and is compared with the old one by a single evaluation command, on the same
+            gold set.
+          </p>
+        </div>
+        <ol class="layers">
+          {
+            layers.map((l) => (
+              <li class={`s-${l.s}`}>
+                <span class="mono lid">{l.id}</span>
+                <div>
+                  <h3>{l.h}</h3>
+                  <p>{l.p}</p>
+                </div>
+                <span class="mono state">{status[l.s]}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="fine muted">
+          The starting point is Piotr Skalski's published Roboflow basketball pipeline. We follow it, and deviate
+          only where his posts list a limitation or where Polish basketball differs from the NBA.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">What we learned</span>
+          <h2>Six decisions that shaped the build.</h2>
+        </div>
+        <div class="findings">
+          {
+            findings.map((f) => (
+              <article>
+                <span class="mono n">{f.n}</span>
+                <h3>{f.h}</h3>
+                <p>{f.p}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">Baseline</span>
+          <h2>Where the public models start.</h2>
+          <p>
+            The first metrics rows: the public models used as published, with no training on Polish footage. Every
+            fine-tune from here is measured against this.
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">Baseline tracking and detection scores on gold v0</caption>
+            <thead>
+              <tr>
+                <th scope="col">Split</th>
+                <th scope="col">HOTA</th>
+                <th scope="col">IDF1</th>
+                <th scope="col">MOTA</th>
+                <th scope="col">AP50</th>
+                <th scope="col">Number accuracy</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                metrics.map((m) => (
+                  <tr>
+                    <th scope="row">{m.split}</th>
+                    <td>{m.hota}</td>
+                    <td>{m.idf1}</td>
+                    <td>{m.mota}</td>
+                    <td>{m.ap}</td>
+                    <td>{m.num}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="fine muted">
+          TrackEval over players and referees on every 5th frame; AP50 is class-agnostic on 100 box-gold frames;
+          number accuracy is the share of gold tracks with a legible number whose predicted track has that number
+          confirmed. Gold v0, 2 November 2026.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="replay">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">What the data is for</span>
+          <h2>What a coach gets once tracking is accurate.</h2>
+          <p>
+            The pipeline's 2D output takes the same shape as these eight possessions, so analysis tools can be
+            built before the camera side is finished. Pick a play, scrub through it, and watch the gaps between
+            attackers and defenders open and close.
+          </p>
+        </div>
+        <CourtReplay mode="full" start="q1-0842-high-pnr" />
+        <p class="fine muted">
+          These possessions are simulated, not measured. The offence is choreographed from common set plays, and
+          the defence follows man-to-man or zone rules with reaction delays and speed limits. Player names are
+          left out.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap two">
+        <div class="section-head">
+          <span class="eyebrow">Next</span>
+          <h2>From baseline to fine-tuned, layer by layer.</h2>
+          <p>
+            Each milestone closes only with a metrics row on the gold set. If a milestone does not beat the
+            baseline, we record that and stop adding heuristics to it.
+          </p>
+        </div>
+        <ol class="next">
+          {
+            next.map((n) => (
+              <li>
+                <span class="mono">{n.m}</span>
+                <div>
+                  <h3>{n.h}</h3>
+                  <p>{n.p}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">Stack</span>
+          <h2>Built with</h2>
+        </div>
+        <div class="tags stack">
+          {stack.map((s) => <span class="tag">{s}</span>)}
+        </div>
+        <div class="links">
+          <a class="btn btn-primary" href={REPO} rel="noopener">
+            Source on GitHub <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="btn btn-ghost" href={DEMO} rel="noopener">Live capability demo</a>
+        </div>
+      </div>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .cs-hero {
+    padding-block: clamp(48px, 7vw, 96px) clamp(48px, 6vw, 80px);
+    background: radial-gradient(700px 320px at 10% 0%, rgb(255 107 26 / 0.12), transparent 70%);
+  }
+
+  .cs-hero .wrap {
+    display: grid;
+    gap: 24px;
+  }
+
+  .cs-hero h1 {
+    max-width: 15em;
+  }
+
+  .back {
+    font-size: 0.82rem;
+    color: var(--muted);
+    text-decoration: none;
+    width: fit-content;
+  }
+
+  .meta {
+    margin: 18px 0 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .meta div {
+    background: var(--bg);
+    padding: 18px 20px;
+    display: grid;
+    gap: 6px;
+    align-content: start;
+  }
+
+  .meta dt {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .meta dd {
+    margin: 0;
+    font-size: 0.98rem;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 1px 8px;
+    margin-right: 4px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-2);
+    font-size: 0.8rem;
+    font-weight: 550;
+  }
+
+  @media (max-width: 900px) {
+    .meta {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .meta {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .stats-band {
+    border-top: 1px solid var(--line);
+    padding-block: 48px;
+    background: var(--bg-2);
+  }
+
+  .stats {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+  }
+
+  .stats div {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+  }
+
+  .stats dd {
+    margin: 0;
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  .stats dt {
+    font-weight: 600;
+  }
+
+  .stats p {
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 900px) {
+    .stats {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .fine {
+    font-size: 0.86rem;
+    margin-top: 22px;
+    max-width: 62em;
+  }
+
+  .two {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 32px 64px;
+    align-items: start;
+  }
+
+  .two .section-head {
+    margin-bottom: 0;
+    position: sticky;
+    top: 96px;
+  }
+
+  @media (max-width: 900px) {
+    .two {
+      grid-template-columns: 1fr;
+    }
+
+    .two .section-head {
+      position: static;
+    }
+  }
+
+  .hard {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+
+  .hard li {
+    padding: 22px 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-2);
+    display: grid;
+    gap: 8px;
+  }
+
+  .hard p {
+    color: var(--text-2);
+    font-size: 0.98rem;
+  }
+
+  .layers {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .layers li {
+    display: grid;
+    grid-template-columns: 4.5em 1fr 11em;
+    gap: 20px;
+    align-items: baseline;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .lid {
+    color: var(--accent);
+    font-size: 0.92rem;
+  }
+
+  .layers h3 {
+    font-size: 1.08rem;
+    margin-bottom: 4px;
+  }
+
+  .layers p {
+    color: var(--text-2);
+    font-size: 0.97rem;
+  }
+
+  .state {
+    font-size: 0.74rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .s-done .state {
+    color: var(--ok);
+  }
+
+  .s-now .state {
+    color: var(--accent-2);
+  }
+
+  @media (max-width: 680px) {
+    .layers li {
+      grid-template-columns: 3.4em 1fr;
+    }
+
+    .state {
+      grid-column: 2;
+      text-align: left;
+    }
+  }
+
+  .findings {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+
+  .findings article {
+    padding: 28px 28px 30px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-2);
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
+
+  .findings .n {
+    color: var(--accent);
+    font-size: 0.8rem;
+  }
+
+  .findings p {
+    color: var(--text-2);
+  }
+
+  @media (max-width: 820px) {
+    .findings {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    min-width: 640px;
+  }
+
+  th,
+  td {
+    padding: 16px 20px;
+    text-align: right;
+    border-bottom: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+  }
+
+  td {
+    font-family: var(--mono);
+  }
+
+  thead th {
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--bg-2);
+  }
+
+  th:first-child {
+    text-align: left;
+  }
+
+  tbody th {
+    font-weight: 550;
+  }
+
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  .next {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0;
+    border-left: 1px solid var(--line-2);
+  }
+
+  .next li {
+    display: grid;
+    grid-template-columns: 4.5em 1fr;
+    gap: 16px;
+    padding: 0 0 26px 24px;
+    position: relative;
+  }
+
+  .next li::before {
+    content: "";
+    position: absolute;
+    left: -5px;
+    top: 7px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+  }
+
+  .next li:first-child::before {
+    background: var(--accent);
+  }
+
+  .next .mono {
+    color: var(--accent-2);
+    font-size: 0.85rem;
+    padding-top: 2px;
+  }
+
+  .next h3 {
+    font-size: 1.05rem;
+    margin-bottom: 4px;
+  }
+
+  .next p {
+    color: var(--text-2);
+    font-size: 0.97rem;
+  }
+
+  .stack {
+    margin-bottom: 40px;
+  }
+
+  .stack .tag {
+    height: 32px;
+    font-size: 0.8rem;
+    padding: 0 14px;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

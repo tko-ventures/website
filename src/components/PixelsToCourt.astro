@@ -1,0 +1,185 @@
+---
+// Illustration of court mapping: the same frame drawn as a broadcast camera
+// would see it (court lines and players through a homography) and as the
+// flat FIBA court in metres. Player positions come from one frame of the
+// simulated high pick-and-roll.
+import data from "../../public/data/possessions.json";
+import { COURT, COURT_LINES, LANDMARKS, rectToQuad, type Pt } from "../lib/court";
+
+const p = data.possessions.find((d: { id: string }) => d.id === "q1-0842-high-pnr");
+const f = 118;
+const players = p.players.map((pl: { id: string; team: string; number: string }) => ({
+  ...pl,
+  at: [p.tracks[pl.id][2 * f], p.tracks[pl.id][2 * f + 1]] as Pt,
+}));
+
+// Broadcast view: elevated side camera, zoomed on the right half.
+const W = 1000, H = 520;
+const H1 = rectToQuad([[170, 46], [905, 46], [1075, 505], [-150, 505]], COURT.length / 2, COURT.length);
+const path = (pts: Pt[], closed = false) =>
+  pts.map((q, i) => `${i ? "L" : "M"}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("") + (closed ? "Z" : "");
+
+const floor = path([[0, 0], [COURT.length, 0], [COURT.length, COURT.width], [0, COURT.width]].map((q) => H1(q as Pt)), true);
+const keyPersp = path(([[2220, 505], [2800, 505], [2800, 995], [2220, 995]] as Pt[]).map(H1), true);
+const persp = COURT_LINES.map((l) => ({ d: path(l.pts.map(H1), l.closed), faint: l.faint }));
+const lm = LANDMARKS.map(H1).filter(([x, y]) => x > 4 && x < W - 4 && y > 4 && y < H - 4);
+
+const boxes = players.map((pl: { at: Pt; team: string; number: string; id: string }) => {
+  const [fx, fy] = H1(pl.at);
+  const [ax] = H1([pl.at[0] + 100, pl.at[1]]);
+  const s = Math.abs(ax - fx);
+  const h = s * 1.75, w = h * 0.42;
+  return { ...pl, fx, fy, x: fx - w / 2, y: fy - h, w, h };
+}).filter((b: { fx: number }) => b.fx > 0 && b.fx < W);
+
+// Flat court, metres.
+const pad = 60;
+const S = 1000 / (COURT.length + 2 * pad);
+const TW = 1000, TH = (COURT.width + 2 * pad) * S;
+const T = ([x, y]: Pt): Pt => [(x + pad) * S, (y + pad) * S];
+const flat = COURT_LINES.map((l) => ({ d: path(l.pts.map(T), l.closed), faint: l.faint }));
+const lmFlat = LANDMARKS.map(T);
+const bracket = (x: number, y: number, w: number, h: number) => {
+  const c = Math.min(w, h) * 0.28;
+  return `M${x} ${y + c}V${y}H${x + c}M${x + w - c} ${y}H${x + w}V${y + c}M${x + w} ${y + h - c}V${y + h}H${x + w - c}M${x + c} ${y + h}H${x}V${y + h - c}`;
+};
+---
+
+<figure class="p2c">
+  <div class="panel">
+    <figcaption class="cap mono"><span>01</span> Broadcast frame, pixels</figcaption>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Court lines and detected players as a broadcast camera sees them, in perspective">
+      <defs>
+        <linearGradient id="vig" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0a0b0d" stop-opacity="0.9" />
+          <stop offset="0.25" stop-color="#0a0b0d" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <rect width={W} height={H} fill="#0d0f12" />
+      <path d={floor} fill="#17191d" />
+      <path d={keyPersp} fill="rgba(255,107,26,.07)" />
+      {persp.map((l) => <path d={l.d} fill="none" stroke={l.faint ? "rgba(238,237,232,.14)" : "rgba(238,237,232,.32)"} stroke-width="1.6" />)}
+      <rect width={W} height={H} fill="url(#vig)" />
+      {lm.map(([x, y]) => (
+        <g class="lm">
+          <circle cx={x} cy={y} r="7" fill="none" stroke="#ff6b1a" stroke-width="1.4" opacity=".7" />
+          <circle cx={x} cy={y} r="2.4" fill="#ff6b1a" />
+        </g>
+      ))}
+      {boxes.map((b: { x: number; y: number; w: number; h: number; fx: number; fy: number; team: string; number: string }) => (
+        <g>
+          <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={b.team === "home" ? "rgba(255,107,26,.10)" : "rgba(143,182,255,.08)"} />
+          <path d={bracket(b.x, b.y, b.w, b.h)} fill="none" stroke={b.team === "home" ? "#ff6b1a" : "#8fb6ff"} stroke-width="2" />
+          <rect x={b.x} y={b.y - 17} width={b.w < 34 ? 34 : b.w} height="15" rx="2" fill={b.team === "home" ? "#ff6b1a" : "#8fb6ff"} />
+          <text x={b.x + 4} y={b.y - 6} class="lbl">{b.team === "home" ? "H" : "A"} {b.number}</text>
+          <circle cx={b.fx} cy={b.fy} r="3" fill="#eeede8" />
+        </g>
+      ))}
+    </svg>
+  </div>
+
+  <div class="mid" aria-hidden="true">
+    <span class="mono">H<sub>3×3</sub></span>
+    <svg viewBox="0 0 40 16"><path d="M0 8h36M30 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+  </div>
+
+  <div class="panel">
+    <figcaption class="cap mono"><span>02</span> FIBA court, metres</figcaption>
+    <svg viewBox={`0 0 ${TW} ${TH}`} role="img" aria-label="The same players as points on a flat 28 by 15 metre court">
+      <rect width={TW} height={TH} fill="#0d0f12" />
+      <rect x={pad * S} y={pad * S} width={COURT.length * S} height={COURT.width * S} fill="#17191d" />
+      {flat.map((l) => <path d={l.d} fill="none" stroke={l.faint ? "rgba(238,237,232,.14)" : "rgba(238,237,232,.32)"} stroke-width="1.6" />)}
+      {lmFlat.map(([x, y]) => <circle cx={x} cy={y} r="3" fill="#ff6b1a" opacity=".75" />)}
+      {players.map((pl: { at: Pt; team: string; number: string }) => {
+        const [x, y] = T(pl.at);
+        return (
+          <g>
+            <circle cx={x} cy={y} r="13" fill={pl.team === "home" ? "#ff6b1a" : "#0a0b0d"} stroke={pl.team === "home" ? "none" : "#8fb6ff"} stroke-width="2.2" />
+            <text x={x} y={y + 4.5} text-anchor="middle" class="num" fill={pl.team === "home" ? "#0a0b0d" : "#8fb6ff"}>{pl.number}</text>
+          </g>
+        );
+      })}
+      <text x={pad * S} y={TH - 12} class="axis">0 m</text>
+      <text x={(pad + COURT.length) * S} y={TH - 12} text-anchor="end" class="axis">28 m</text>
+    </svg>
+  </div>
+</figure>
+
+<style>
+  .p2c {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .panel {
+    display: grid;
+    gap: 10px;
+  }
+
+  .panel svg {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+  }
+
+  .cap {
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .cap span {
+    color: var(--accent);
+    margin-right: 6px;
+  }
+
+  .mid {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    color: var(--accent);
+    font-size: 0.9rem;
+    padding-top: 24px;
+  }
+
+  .mid svg {
+    width: 40px;
+  }
+
+  .lbl {
+    font: 600 10px var(--mono);
+    fill: #0a0b0d;
+  }
+
+  .num {
+    font: 600 13px var(--mono);
+  }
+
+  .axis {
+    font: 500 12px var(--mono);
+    fill: var(--muted);
+  }
+
+  @media (max-width: 820px) {
+    .p2c {
+      grid-template-columns: 1fr;
+    }
+
+    .mid {
+      padding: 0;
+      grid-auto-flow: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mid svg {
+      transform: rotate(90deg);
+      width: 28px;
+    }
+  }
+</style>

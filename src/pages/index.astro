@@ -1,0 +1,591 @@
+---
+import Base from "../layouts/Base.astro";
+import CourtReplay from "../components/CourtReplay.astro";
+
+const loop = [
+  {
+    k: "Perceive",
+    h: "See what the camera sees",
+    p: "Detection, segmentation, multi-object tracking, re-identification and reading text in the scene, on footage as it really is: moving cameras, cuts, occlusion, glare.",
+    tags: ["RF-DETR", "SAM 2.1", "BoT-SORT", "re-ID", "VLM readers"],
+  },
+  {
+    k: "Measure",
+    h: "Turn pixels into metres",
+    p: "Camera calibration and per-frame homography put every object on a real-world plane, with units, timestamps and identity, so the output can be counted, compared and audited.",
+    tags: ["Keypoints", "Homography", "Metric 2D", "Events"],
+  },
+  {
+    k: "Decide",
+    h: "Answer the question that was asked",
+    p: "Positions become the insight a person acts on: who was open, where space opened up, what changed between two periods. Each claim links back to the frames behind it.",
+    tags: ["Insights", "Review tools", "Reports"],
+  },
+];
+
+const principles = [
+  {
+    n: "01",
+    h: "Ground truth before heuristics",
+    p: "We build a gold set first, with a held-out part scored once per milestone. Nothing lands in a pipeline layer without a before-and-after row against it.",
+  },
+  {
+    n: "02",
+    h: "Every layer is swappable",
+    p: "Each stage is a backend behind one interface and one config. We compare a new detector, tracker or reader by its measured score, not by our opinion of it.",
+  },
+  {
+    n: "03",
+    h: "Open weights, licences checked",
+    p: "Production runs on open-weight models fine-tuned on the client's own data. We check every licence before the first download, and closed APIs stay out of the per-frame path.",
+  },
+  {
+    n: "04",
+    h: "Show the capability early",
+    p: "A working end-to-end demo in days, labelled honestly as automatic and uncorrected. Then the slower work of measuring and improving it, layer by layer.",
+  },
+  {
+    n: "05",
+    h: "Human time is the budget",
+    p: "Agents do the first pass on labelling and review. People correct only what is flagged, in sessions sized to their week. Each correction goes back into the training data.",
+  },
+  {
+    n: "06",
+    h: "Compute where it is cheapest",
+    p: "We run inference locally where we can and use per-second GPU rental for training and CUDA-only stages. We log the cost of every job, so the bill is never a surprise.",
+  },
+];
+
+const domains = [
+  { h: "Sport", p: "Positions, spacing, coverage and workload from broadcast or venue cameras." },
+  { h: "Venues and retail", p: "Flow, dwell and queueing measured on the floor plan rather than estimated." },
+  { h: "Industrial sites", p: "Zones, near-misses and throughput on lines and yards that already have cameras." },
+  { h: "Mobility", p: "Counts, trajectories and conflicts at junctions, platforms and car parks." },
+];
+---
+
+<Base
+  title="TKO Ventures · Applied AI for the physical world"
+  description="TKO Ventures builds applied AI that turns cameras into measurements: computer vision systems that track, map and explain what happens in the real world."
+>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <span class="eyebrow">Applied AI · Computer vision</span>
+        <h1>Applied AI that turns cameras into <em>measurements</em>.</h1>
+        <p class="lede">
+          TKO Ventures builds AI for the physical world. We take footage you already have and turn it into
+          structured, measured data: who was where, when, and what it means. Every system we ship is
+          evaluated against ground truth.
+        </p>
+        <div class="cta">
+          <a class="btn btn-primary" href="/work/basketball-game-analyzer/">
+            Read the case study <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="btn btn-ghost" href="#approach">How we work</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <CourtReplay mode="hero" start="q1-0842-high-pnr" />
+        <p class="hero-note muted">
+          A 2D court view of the kind our basketball pipeline produces from broadcast video. Dashed lines join
+          each attacker to his nearest defender, and the green ring marks the most open attacker. These
+          possessions are simulated.
+          <a href="/work/basketball-game-analyzer/#replay">Explore all eight</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="capabilities">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">What we build</span>
+        <h2>From pixels to decisions, end to end.</h2>
+        <p>
+          Most of the value in a camera feed is lost between the model and the person who needs an answer.
+          We build the whole path: data, models, evaluation, and the screen someone actually uses.
+        </p>
+      </div>
+      <ol class="loop">
+        {
+          loop.map((s, i) => (
+            <li class="loop-step">
+              <div class="loop-k mono">
+                <span>{String(i + 1).padStart(2, "0")}</span>
+                {s.k}
+              </div>
+              <h3>{s.h}</h3>
+              <p>{s.p}</p>
+              <div class="tags">
+                {s.tags.map((t) => (
+                  <span class="tag">{t}</span>
+                ))}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section vehicle">
+    <div class="wrap vehicle-grid">
+      <div class="section-head">
+        <span class="eyebrow">The vehicle</span>
+        <h2>A small studio for applied AI ventures.</h2>
+      </div>
+      <div class="vehicle-copy">
+        <p>
+          TKO Ventures is how we take an applied AI idea from a hunch to a measured system. We pick problems
+          where the evidence is already on camera and the people involved have a real decision to make: a coach
+          preparing for next week, an operator planning a shift, an engineer looking for the cause of a failure.
+        </p>
+        <p>
+          We work with the people who own the problem. We build the full system in the open, with its gold set,
+          metrics and costs kept alongside the code, and we grow the projects that hold up into products. Senior
+          engineering and AI agents work side by side, which keeps the team small, the loop fast and the
+          paperwork honest.
+        </p>
+        <ul class="facts">
+          <li><span class="mono">Model</span>Venture studio: build, measure, then spin out or partner</li>
+          <li><span class="mono">Focus</span>Computer vision and spatial data from real-world footage</li>
+          <li><span class="mono">Working style</span>Gold set first, every number reproducible from a config</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="approach">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Approach</span>
+        <h2>How we build things that hold up.</h2>
+        <p>Six rules we follow on every project. Each one exists because ignoring it once cost us time.</p>
+      </div>
+      <div class="principles">
+        {
+          principles.map((p) => (
+            <article class="principle">
+              <span class="mono n">{p.n}</span>
+              <h3>{p.h}</h3>
+              <p>{p.p}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="work">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Case study</span>
+        <h2>Reading a basketball game from the TV camera.</h2>
+      </div>
+      <a class="case brackets" href="/work/basketball-game-analyzer/">
+        <div class="case-copy">
+          <div class="tags">
+            <span class="tag">Sports analytics</span>
+            <span class="tag">Multi-object tracking</span>
+            <span class="tag">Court homography</span>
+          </div>
+          <p class="case-lede">
+            An offline pipeline that takes broadcast footage of Polish top-league basketball and puts every player
+            on a 28 × 15 m court, with team, identity and jersey number. It started from public models. The court
+            model is now being fine-tuned hall by hall, and every step is scored against a gold set with a held-out game.
+          </p>
+          <span class="case-link">Read the case study <span aria-hidden="true">→</span></span>
+        </div>
+        <dl class="case-stats">
+          <div>
+            <dt>Held-out HOTA, baseline</dt>
+            <dd class="mono">0.648</dd>
+          </div>
+          <div>
+            <dt>Track fragments after SAM 2.1</dt>
+            <dd class="mono">752 → 190</dd>
+          </div>
+          <div>
+            <dt>Re-identification across cuts</dt>
+            <dd class="mono">87%</dd>
+          </div>
+          <div>
+            <dt>GPU spend for the gold-set prefill</dt>
+            <dd class="mono">$3.60</dd>
+          </div>
+        </dl>
+      </a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Where it applies</span>
+        <h2>Same building blocks, other floors.</h2>
+        <p>
+          Detect, track, map to a plane, explain. The toolkit behind the basketball work carries over to any
+          place where a fixed or moving camera watches people or objects on a known surface.
+        </p>
+      </div>
+      <ul class="domains">
+        {
+          domains.map((d) => (
+            <li>
+              <h3>{d.h}</h3>
+              <p>{d.p}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section contact" id="contact">
+    <div class="wrap contact-inner">
+      <span class="eyebrow">Contact</span>
+      <h2>Have footage and a question it should answer?</h2>
+      <p class="lede">
+        Tell us what the camera sees and what decision you need to make. We will tell you honestly whether
+        today's models can get you there and what a first measured version would take.
+      </p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/tko-ventures" rel="noopener">
+          Find us on GitHub <span class="arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="btn btn-ghost" href="/work/basketball-game-analyzer/">See the work</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-block: clamp(56px, 9vw, 112px) clamp(64px, 9vw, 112px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: -20% -10% auto;
+    height: 720px;
+    background:
+      radial-gradient(600px 300px at 18% 20%, rgb(255 107 26 / 0.13), transparent 70%),
+      radial-gradient(500px 280px at 85% 0%, rgb(143 182 255 / 0.08), transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-copy {
+    position: relative;
+    display: grid;
+    gap: 26px;
+    max-width: 900px;
+  }
+
+  h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 6px;
+  }
+
+  .hero-visual {
+    position: relative;
+    margin-top: clamp(48px, 7vw, 80px);
+  }
+
+  .hero-note {
+    margin-top: 14px;
+    font-size: 0.9rem;
+    max-width: 60em;
+  }
+
+  /* Loop */
+  .loop {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .loop-step {
+    background: var(--bg);
+    padding: 32px 28px 30px;
+    display: grid;
+    gap: 14px;
+    align-content: start;
+  }
+
+  .loop-k {
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    display: flex;
+    gap: 10px;
+  }
+
+  .loop-k span {
+    color: var(--muted);
+  }
+
+  .loop-step p {
+    color: var(--text-2);
+  }
+
+  .loop-step .tags {
+    margin-top: 6px;
+  }
+
+  @media (max-width: 900px) {
+    .loop {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Vehicle */
+  .vehicle-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 24px 64px;
+  }
+
+  .vehicle-grid .section-head {
+    margin-bottom: 0;
+    align-content: start;
+  }
+
+  .vehicle-copy {
+    display: grid;
+    gap: 20px;
+    color: var(--text-2);
+    font-size: 1.08rem;
+  }
+
+  .facts {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+
+  .facts li {
+    display: grid;
+    grid-template-columns: 9.5em 1fr;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+    font-size: 1rem;
+  }
+
+  .facts .mono {
+    font-size: 0.76rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-top: 3px;
+  }
+
+  @media (max-width: 900px) {
+    .vehicle-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .facts li {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+  }
+
+  /* Principles */
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+
+  .principle {
+    padding: 28px 26px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-2);
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
+
+  .principle .n {
+    font-size: 0.8rem;
+    color: var(--accent);
+  }
+
+  .principle p {
+    color: var(--text-2);
+    font-size: 0.98rem;
+  }
+
+  @media (max-width: 960px) {
+    .principles {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 620px) {
+    .principles {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Case */
+  .case {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 40px;
+    padding: clamp(28px, 4vw, 48px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background:
+      radial-gradient(500px 260px at 100% 100%, rgb(255 107 26 / 0.1), transparent 70%),
+      var(--surface);
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .case:hover {
+    color: var(--text);
+    border-color: var(--line-2);
+    transform: translateY(-2px);
+  }
+
+  .case-copy {
+    display: grid;
+    gap: 22px;
+    align-content: start;
+  }
+
+  .case-lede {
+    font-size: 1.2rem;
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+
+  .case-link {
+    color: var(--accent-2);
+    font-weight: 550;
+  }
+
+  .case-stats {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--line);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    align-self: start;
+  }
+
+  .case-stats div {
+    background: var(--bg-2);
+    padding: 18px;
+    display: grid;
+    gap: 6px;
+    align-content: start;
+  }
+
+  .case-stats dt {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+
+  .case-stats dd {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    order: -1;
+  }
+
+  @media (max-width: 900px) {
+    .case {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Domains */
+  .domains {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+  }
+
+  .domains li {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    padding-top: 18px;
+    border-top: 2px solid var(--line-2);
+  }
+
+  .domains li:first-child {
+    border-top-color: var(--accent);
+  }
+
+  .domains p {
+    color: var(--text-2);
+    font-size: 0.98rem;
+  }
+
+  @media (max-width: 900px) {
+    .domains {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px 18px;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .domains {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Contact */
+  .contact {
+    background: radial-gradient(700px 360px at 50% 100%, rgb(255 107 26 / 0.1), transparent 70%);
+  }
+
+  .contact-inner {
+    display: grid;
+    gap: 22px;
+    justify-items: start;
+  }
+
+  .contact-inner h2 {
+    max-width: 18em;
+  }
+</style>
