@@ -2,6 +2,7 @@
 // One script drives every [data-court-replay] element on the page.
 
 import { COURT, COURT_LINES } from "./court";
+import { labelText } from "./labels";
 
 interface Player { id: string; team: "home" | "away"; number: string; pos: string }
 interface Event {
@@ -99,6 +100,7 @@ class Replay {
   visible = true;
   last = 0;
   opts = { coverage: true, trails: true };
+  dragging = false;
   scale = 1;
   ox = 0;
   oy = 0;
@@ -130,6 +132,7 @@ class Replay {
     new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; }, { threshold: 0.05 }).observe(this.el);
     this.resize();
     this.el.classList.add("is-ready");
+    this.q("[inert]")?.removeAttribute("inert");
     requestAnimationFrame((ts) => this.tick(ts));
   }
 
@@ -164,21 +167,25 @@ class Replay {
 
   buildControls() {
     const chips = this.q<HTMLElement>("[data-chips]");
-    if (chips) {
-      chips.replaceChildren(...this.data.map((d, i) => {
+    if (chips && !chips.querySelector("[data-chip]")) {
+      chips.replaceChildren(...this.data.map((d) => {
         const b = document.createElement("button");
         b.type = "button";
         b.dataset.chip = "";
         b.textContent = d.title;
-        b.addEventListener("click", () => { this.select(i); this.play(); });
         return b;
       }));
     }
+    this.el.querySelectorAll<HTMLButtonElement>("[data-chip]").forEach((b, i) => {
+      b.addEventListener("click", () => { this.select(i); this.play(); });
+    });
     this.q<HTMLButtonElement>("[data-toggle-play]")?.addEventListener("click", () => {
       if (this.playing) this.pause();
       else { if (this.t >= this.duration) this.t = 0; this.play(); }
     });
     const scrub = this.q<HTMLInputElement>("[data-scrub]");
+    scrub?.addEventListener("pointerdown", () => { this.dragging = true; });
+    for (const ev of ["pointerup", "pointercancel"]) scrub?.addEventListener(ev, () => { this.dragging = false; });
     scrub?.addEventListener("input", () => {
       this.pause();
       this.t = (Number(scrub.value) / 1000) * this.duration;
@@ -209,21 +216,29 @@ class Replay {
     if (!w) return;
     const narrow = w < 620;
     const pad = 80;
-    this.view = narrow
-      ? this.p.attacks === "right"
-        ? { x0: COURT.length / 2 - pad, x1: COURT.length + pad }
-        : { x0: -pad, x1: COURT.length / 2 + pad }
-      : { x0: -pad, x1: COURT.length + pad };
+    // The box keeps the aspect CourtReplay.astro reserves (full court, or half court under
+    // 620px), so switching possessions never moves the page. On the half court the view widens
+    // to keep every player of this possession in it (a fast break crosses half court), and the
+    // court is centred vertically in the box.
+    const boxW = narrow ? COURT.length / 2 + 2 * pad : COURT.length + 2 * pad;
+    if (narrow) {
+      const xs = Object.values(this.p.tracks).flatMap((tr) => tr.filter((_, i) => i % 2 === 0));
+      this.view = this.p.attacks === "right"
+        ? { x0: Math.min(COURT.length / 2 - pad, Math.min(...xs) - pad), x1: COURT.length + pad }
+        : { x0: -pad, x1: Math.max(COURT.length / 2 + pad, Math.max(...xs) + pad) };
+    } else {
+      this.view = { x0: -pad, x1: COURT.length + pad };
+    }
     const vw = this.view.x1 - this.view.x0;
     const vh = COURT.width + 2 * pad;
-    const h = Math.round((w * vh) / vw);
+    const h = Math.round((w * vh) / boxW);
     this.canvas.style.height = `${h}px`;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
     this.scale = (w / vw) * dpr;
     this.ox = -this.view.x0 * this.scale;
-    this.oy = pad * this.scale;
+    this.oy = (this.canvas.height - COURT.width * this.scale) / 2;
     this.draw();
   }
 
@@ -323,7 +338,7 @@ class Replay {
     // nearest defender per attacker, and the most open attacker
     let open: { id: string; d: number } | null = null;
     const gaps: number[] = [];
-    if (this.opts.coverage) {
+    {
       ctx.setLineDash([5 * dpr, 5 * dpr]);
       ctx.lineWidth = Math.max(1, 1.2 * dpr);
       for (const a of offence) {
@@ -337,6 +352,7 @@ class Replay {
         if (!best) continue;
         gaps.push(bd);
         if (!open || bd > open.d) open = { id: a.id, d: bd };
+        if (!this.opts.coverage) continue;
         ctx.strokeStyle = C.cover;
         ctx.beginPath();
         ctx.moveTo(X(pa[0]), Y(pa[1]));
@@ -433,12 +449,12 @@ class Replay {
     set("[data-caption]", recent ? caption(p, recent) : "");
     this.q<HTMLElement>("[data-caption]")?.classList.toggle("on", !!recent);
     const scrub = this.q<HTMLInputElement>("[data-scrub]");
-    if (scrub && document.activeElement !== scrub) scrub.value = String(Math.round((this.t / this.duration) * 1000));
+    if (scrub && !this.dragging) scrub.value = String(Math.round((this.t / this.duration) * 1000));
     if (this.mode === "full") {
-      set("[data-open]", open && this.opts.coverage ? `${num(p, open.id)} · ${(open.d / 100).toFixed(1)} m` : "–");
+      set("[data-open]", open ? `${num(p, open.id)} · ${(open.d / 100).toFixed(1)} m` : "–");
       set("[data-gap]", gaps.length ? `${(gaps.reduce((a, b) => a + b, 0) / gaps.length / 100).toFixed(1)} m` : "–");
       set("[data-spacing]", `${Math.round(hullArea(attackers) / 10000)} m²`);
-      set("[data-labels]", [p.labels.play, p.labels.defence, p.labels.coverage].filter(Boolean).map((s) => s.replaceAll("_", " ")).join(" · "));
+      set("[data-labels]", labelText(p.labels));
     }
   }
 }

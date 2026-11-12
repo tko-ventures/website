@@ -10,6 +10,8 @@
   --surface-2: #1a1e23;
   --line: #24282f;
   --line-2: #333842;
+  /* Quietest hairline that still reads as a control: 3.35:1 on --bg, 3.06:1 on --surface. */
+  --line-control: #5c6574;
   --text: #eeede8;
   --text-2: #c4c5c9;
   --muted: #8d9099;
@@ -44,6 +46,12 @@ html {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .btn,
+  .btn .arrow,
+  .case {
+    transition: none;
   }
 }
 
@@ -116,9 +124,15 @@ h3 {
   letter-spacing: -0.015em;
 }
 
-p {
+p,
+li,
+dd {
   margin: 0;
   text-wrap: pretty;
+}
+
+dt {
+  text-wrap: balance;
 }
 
 .wrap {
@@ -211,7 +225,7 @@ p {
 }
 
 .btn-ghost {
-  border-color: var(--line-2);
+  border-color: var(--line-control);
   color: var(--text);
 }
 
@@ -228,7 +242,8 @@ p {
   transform: translateX(3px);
 }
 
-/* Corner brackets, the detection-box motif */
+/* Corner brackets, the detection-box motif. They sit on the host's 1px border and follow
+   its corner, so the host must use var(--radius) and must not clip (overflow: hidden). */
 .brackets {
   position: relative;
 }
@@ -237,8 +252,8 @@ p {
 .brackets::after {
   content: "";
   position: absolute;
-  width: 18px;
-  height: 18px;
+  width: 30px;
+  height: 30px;
   border: 2px solid var(--accent);
   pointer-events: none;
 }
@@ -248,7 +263,7 @@ p {
   left: -1px;
   border-right: 0;
   border-bottom: 0;
-  border-top-left-radius: 6px;
+  border-top-left-radius: var(--radius);
 }
 
 .brackets::after {
@@ -256,7 +271,7 @@ p {
   right: -1px;
   border-left: 0;
   border-top: 0;
-  border-bottom-right-radius: 6px;
+  border-bottom-right-radius: var(--radius);
 }
 
 .tag {
@@ -299,5 +314,9 @@ p {
   height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.nowrap {
   white-space: nowrap;
 }

@@ -47,7 +47,7 @@ const bracket = (x: number, y: number, w: number, h: number) => {
 
 <figure class="p2c">
   <div class="panel">
-    <figcaption class="cap mono"><span>01</span> Broadcast frame, pixels</figcaption>
+    <p class="cap mono"><span>01</span> Broadcast frame, pixels</p>
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Court lines and detected players as a broadcast camera sees them, in perspective">
       <defs>
         <linearGradient id="vig" x1="0" y1="0" x2="0" y2="1">
@@ -84,7 +84,7 @@ const bracket = (x: number, y: number, w: number, h: number) => {
   </div>
 
   <div class="panel">
-    <figcaption class="cap mono"><span>02</span> FIBA court, metres</figcaption>
+    <p class="cap mono"><span>02</span> FIBA court, metres</p>
     <svg viewBox={`0 0 ${TW} ${TH}`} role="img" aria-label="The same players as points on a flat 28 by 15 metre court">
       <rect width={TW} height={TH} fill="#0d0f12" />
       <rect x={pad * S} y={pad * S} width={COURT.length * S} height={COURT.width * S} fill="#17191d" />
@@ -110,7 +110,7 @@ const bracket = (x: number, y: number, w: number, h: number) => {
     margin: 0;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
-    align-items: center;
+    align-items: start;
     gap: 18px;
   }
 
@@ -139,6 +139,7 @@ const bracket = (x: number, y: number, w: number, h: number) => {
   }
 
   .mid {
+    align-self: center;
     display: grid;
     justify-items: center;
     gap: 4px;

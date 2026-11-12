@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import CourtReplay from "../components/CourtReplay.astro";
+import { keepLast } from "../lib/text";
 
 const loop = [
   {
@@ -91,7 +92,7 @@ const domains = [
         <p class="hero-note muted">
           A 2D court view of the kind our basketball pipeline produces from broadcast video. Dashed lines join
           each attacker to his nearest defender, and the green ring marks the most open attacker. These
-          possessions are simulated.
+          possessions are simulated.{" "}
           <a href="/work/basketball-game-analyzer/#replay">Explore all eight</a>.
         </p>
       </div>
@@ -117,7 +118,7 @@ const domains = [
                 {s.k}
               </div>
               <h3>{s.h}</h3>
-              <p>{s.p}</p>
+              <p>{keepLast(s.p)}</p>
               <div class="tags">
                 {s.tags.map((t) => (
                   <span class="tag">{t}</span>
@@ -170,7 +171,7 @@ const domains = [
             <article class="principle">
               <span class="mono n">{p.n}</span>
               <h3>{p.h}</h3>
-              <p>{p.p}</p>
+              <p>{keepLast(p.p)}</p>
             </article>
           ))
         }
@@ -194,13 +195,13 @@ const domains = [
           <p class="case-lede">
             An offline pipeline that takes broadcast footage of Polish top-league basketball and puts every player
             on a 28 × 15 m court, with team, identity and jersey number. It started from public models. The court
-            model is now being fine-tuned hall by hall, and every step is scored against a gold set with a held-out game.
+            model is now being fine-tuned hall by hall, and every step is scored against a gold set with a held-out&nbsp;game.
           </p>
           <span class="case-link">Read the case study <span aria-hidden="true">→</span></span>
         </div>
         <dl class="case-stats">
           <div>
-            <dt>Held-out HOTA, baseline</dt>
+            <dt>HOTA on the held-out game, baseline</dt>
             <dd class="mono">0.648</dd>
           </div>
           <div>
@@ -208,7 +209,7 @@ const domains = [
             <dd class="mono">752 → 190</dd>
           </div>
           <div>
-            <dt>Re-identification across cuts</dt>
+            <dt>Re-ID across camera cuts; chance is 27%</dt>
             <dd class="mono">87%</dd>
           </div>
           <div>
@@ -235,7 +236,7 @@ const domains = [
           domains.map((d) => (
             <li>
               <h3>{d.h}</h3>
-              <p>{d.p}</p>
+              <p>{keepLast(d.p)}</p>
             </li>
           ))
         }
@@ -252,10 +253,10 @@ const domains = [
         today's models can get you there and what a first measured version would take.
       </p>
       <div class="cta">
-        <a class="btn btn-primary" href="https://github.com/tko-ventures" rel="noopener">
-          Find us on GitHub <span class="arrow" aria-hidden="true">→</span>
+        <a class="btn btn-primary" href="mailto:hi@tko.ventures">
+          Email hi@tko.ventures <span class="arrow" aria-hidden="true">→</span>
         </a>
-        <a class="btn btn-ghost" href="/work/basketball-game-analyzer/">See the work</a>
+        <a class="btn btn-ghost" href="https://github.com/tko-ventures" rel="noopener">Find us on GitHub</a>
       </div>
     </div>
   </section>
@@ -522,7 +523,8 @@ const domains = [
 
   .case-stats dd {
     margin: 0;
-    font-size: 1.45rem;
+    font-size: clamp(1.15rem, 4.6vw, 1.45rem);
+    white-space: nowrap;
     font-weight: 500;
     letter-spacing: -0.02em;
     order: -1;

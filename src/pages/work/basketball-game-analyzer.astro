@@ -2,6 +2,7 @@
 import Base from "../../layouts/Base.astro";
 import CourtReplay from "../../components/CourtReplay.astro";
 import PixelsToCourt from "../../components/PixelsToCourt.astro";
+import { keepLast } from "../../lib/text";
 
 const REPO = "https://github.com/tko-ventures/basketball-game-analyzer";
 const DEMO = "https://basketball-analyzer-demo.vercel.app/en/";
@@ -28,7 +29,7 @@ const layers = [
   { id: "L3b", h: "Appearance", p: "A 512-number re-ID embedding per box, the evidence that keeps an identity across occlusion and cuts.", s: "probed" },
   { id: "L4", h: "Tracking and linking", p: "Short tracklets, then an offline linking pass under the rule of five players per team on the floor.", s: "baseline" },
   { id: "L5", h: "Number and identity", p: "Jersey numbers read every 5th frame, confirmed by agreement and restricted to the team's roster.", s: "baseline" },
-  { id: "L6", h: "2D positions", p: "Ground points projected to metres, then path cleaning. The output is the tracking2d format the replay below reads.", s: "baseline" },
+  { id: "L6", h: "2D positions", p: "Ground points projected to metres, then path cleaning. The output is the tracking2d format the replay on this page reads.", s: "baseline" },
   { id: "L7", h: "Ball and possession", p: "Ball in flight, holder, shots made and missed. Built last.", s: "planned" },
 ];
 
@@ -102,7 +103,7 @@ const stack = [
         <span class="eyebrow">Case study · Sports analytics</span>
         <h1>Reading a basketball game from the TV camera.</h1>
         <p class="lede">
-          A computer vision pipeline that takes broadcast footage of ORLEN Basket Liga games, Poland's top
+          A computer vision pipeline that takes broadcast footage of ORLEN Basket Liga (PLK) games, Poland's top
           league, and puts every player on a flat 28 × 15 m court with his team, track and jersey number. The aim
           is positional data a coaching staff can use to prepare, from footage they already have.
         </p>
@@ -110,7 +111,7 @@ const stack = [
           <div><dt>Input</dt><dd>Broadcast main camera, 1080p at 50 fps</dd></div>
           <div><dt>Output</dt><dd>Players and ball on a FIBA court, in metres</dd></div>
           <div><dt>Mode</dt><dd>Offline, after the game</dd></div>
-          <div><dt>Status</dt><dd><span class="pill">In progress</span> Baseline measured, court fine-tune underway</dd></div>
+          <div><dt>Status</dt><dd><span class="pill">In progress</span> Baseline measured, court <span class="nowrap">fine-tune underway</span></dd></div>
         </dl>
       </div>
     </header>
@@ -123,7 +124,7 @@ const stack = [
               <div>
                 <dd class="mono">{s.v}</dd>
                 <dt>{s.k}</dt>
-                <p>{s.s}</p>
+                <p>{keepLast(s.s)}</p>
               </div>
             ))
           }
@@ -152,7 +153,7 @@ const stack = [
             hard.map((h) => (
               <li>
                 <h3>{h.h}</h3>
-                <p>{h.p}</p>
+                <p>{keepLast(h.p)}</p>
               </li>
             ))
           }
@@ -197,7 +198,7 @@ const stack = [
                 <span class="mono lid">{l.id}</span>
                 <div>
                   <h3>{l.h}</h3>
-                  <p>{l.p}</p>
+                  <p>{keepLast(l.p)}</p>
                 </div>
                 <span class="mono state">{status[l.s]}</span>
               </li>
@@ -223,7 +224,7 @@ const stack = [
               <article>
                 <span class="mono n">{f.n}</span>
                 <h3>{f.h}</h3>
-                <p>{f.p}</p>
+                <p>{keepLast(f.p)}</p>
               </article>
             ))
           }
@@ -302,7 +303,7 @@ const stack = [
       <div class="wrap two">
         <div class="section-head">
           <span class="eyebrow">Next</span>
-          <h2>From baseline to fine-tuned, layer by layer.</h2>
+          <h2>From baseline to <span class="nowrap">fine-tuned</span>, layer by layer.</h2>
           <p>
             Each milestone closes only with a metrics row on the gold set. If a milestone does not beat the
             baseline, we record that and stop adding heuristics to it.
@@ -315,7 +316,7 @@ const stack = [
                 <span class="mono">{n.m}</span>
                 <div>
                   <h3>{n.h}</h3>
-                  <p>{n.p}</p>
+                  <p>{keepLast(n.p)}</p>
                 </div>
               </li>
             ))
@@ -328,7 +329,7 @@ const stack = [
       <div class="wrap">
         <div class="section-head">
           <span class="eyebrow">Stack</span>
-          <h2>Built with</h2>
+          <h2>Built with.</h2>
         </div>
         <div class="tags stack">
           {stack.map((s) => <span class="tag">{s}</span>)}

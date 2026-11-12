@@ -1,6 +1,8 @@
 ---
 import "../styles/global.css";
 import Logo from "../components/Logo.astro";
+// Preloaded so the headline does not reflow when the web font replaces the fallback.
+import interTight from "@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url";
 
 interface Props {
   title: string;
@@ -13,8 +15,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL("/og.png", Astro.site);
 const here = Astro.url.pathname.replace(/\/$/, "") || "/";
 const nav = [
-  { href: "/#approach", label: "Approach" },
   { href: "/#capabilities", label: "Capabilities" },
+  { href: "/#approach", label: "Approach" },
   { href: "/work/basketball-game-analyzer/", label: "Case study" },
   { href: "/#contact", label: "Contact" },
 ];
@@ -30,6 +32,7 @@ const year = new Date().getFullYear();
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={interTight} as="font" type="font/woff2" crossorigin />
     <meta name="theme-color" content="#0a0b0d" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="TKO Ventures" />
@@ -79,6 +82,7 @@ const year = new Date().getFullYear();
         </div>
         <ul class="foot-links">
           <li><a href="/work/basketball-game-analyzer/">Case study: basketball analyzer</a></li>
+          <li><a href="mailto:hi@tko.ventures">hi@tko.ventures</a></li>
           <li><a href="https://github.com/tko-ventures" rel="noopener">GitHub</a></li>
         </ul>
         <p class="muted small">© {year} TKO Ventures</p>
@@ -142,7 +146,10 @@ const year = new Date().getFullYear();
     text-decoration: none;
   }
 
-  nav a:hover,
+  nav a:hover {
+    color: var(--text);
+  }
+
   nav a[aria-current="page"] {
     color: var(--text);
     background: var(--surface);
@@ -154,8 +161,8 @@ const year = new Date().getFullYear();
     }
   }
 
-  @media (max-width: 420px) {
-    .brand span {
+  @media (max-width: 340px) {
+    .bar .brand span {
       display: none;
     }
   }

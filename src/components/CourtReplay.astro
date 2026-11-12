@@ -4,6 +4,13 @@ interface Props {
   start?: string;
 }
 const { mode = "full", start } = Astro.props;
+
+// Read at build time so the chips, title and labels are in the HTML from the first paint and
+// nothing below the court moves when replay.ts loads the same file in the browser.
+import data from "../../public/data/possessions.json";
+import { labelText } from "../lib/labels";
+const list = data.possessions;
+const first = list.find((d) => d.id === start) ?? list[0];
 ---
 
 <figure class:list={["replay", `replay-${mode}`]} data-court-replay data-mode={mode} data-start={start}>
@@ -11,19 +18,31 @@ const { mode = "full", start } = Astro.props;
     <canvas role="img" aria-label="Top-down court replay of a simulated basketball possession"></canvas>
     <div class="hud tl">
       <span class="live" aria-hidden="true"></span>
-      <span data-title>Loading possessions…</span>
+      <span data-title>{first.title}</span>
     </div>
-    <div class="hud tr mono" data-clock></div>
+    <div class="hud tr">
+      <span class="mono" data-clock></span>
+      {
+        mode === "hero" && (
+          <button type="button" class="hud-btn" data-toggle-play aria-label="Play">
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+            <span class="t-pause" aria-hidden="true">Pause</span>
+            <span class="t-play" aria-hidden="true">Play</span>
+          </button>
+        )
+      }
+    </div>
     <div class="hud bl mono" data-caption></div>
-    <div class="hud br mono"><span class="badge">Simulated tracking data</span></div>
+    <div class="hud br mono"><span class="badge">Simulated<span class="long"> tracking data</span></span></div>
     <p class="error">The replay could not load its data.</p>
   </div>
 
   {
     mode === "full" && (
-      <div class="controls">
+      <div class="controls" inert>
         <div class="transport">
-          <button type="button" class="play" data-toggle-play aria-label="Pause">
+          <button type="button" class="play" data-toggle-play aria-label="Play">
             <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
             <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
           </button>
@@ -34,12 +53,18 @@ const { mode = "full", start } = Astro.props;
           <span class="mono time" data-time>0.0 s</span>
         </div>
 
-        <div class="chips" data-chips role="group" aria-label="Possession" />
+        <div class="chips" data-chips role="group" aria-label="Possession">
+          {list.map((d) => (
+            <button type="button" data-chip aria-pressed={String(d.id === first.id)}>
+              {d.title}
+            </button>
+          ))}
+        </div>
 
         <div class="panel">
           <div class="note-block">
-            <p class="mono labels" data-labels />
-            <p class="note" data-note />
+            <p class="mono labels" data-labels>{labelText(first.labels)}</p>
+            <p class="note" data-note>{first.note}</p>
             <div class="legend mono">
               <span><i class="sw home" />Home</span>
               <span><i class="sw away" />Away</span>
@@ -86,14 +111,23 @@ const { mode = "full", start } = Astro.props;
     border-radius: var(--radius);
     background: var(--bg-2);
     border: 1px solid var(--line);
-    overflow: hidden;
+    container-type: inline-size;
   }
 
+  /* Reserve the box replay.ts will draw into, so nothing moves when the data lands:
+     full court below, half court when the canvas is under 620px wide (see resize()). */
   canvas {
     width: 100%;
     aspect-ratio: 2960 / 1660;
+    border-radius: calc(var(--radius) - 1px);
     opacity: 0;
     transition: opacity 0.5s;
+  }
+
+  @container (width < 620px) {
+    canvas {
+      aspect-ratio: 1560 / 1660;
+    }
   }
 
   .is-ready canvas {
@@ -121,6 +155,52 @@ const { mode = "full", start } = Astro.props;
   .tr {
     top: 14px;
     right: 18px;
+  }
+
+  /* Hero: the replay loops, so it carries its own pause control (WCAG 2.2.2), labelled,
+     in the corner the clock already uses. Hidden until the data is in, so it never does nothing. */
+  .replay-hero .tr {
+    top: 9px;
+    right: 10px;
+  }
+
+  .hud-btn {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 12px 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line-control);
+    background: rgb(10 11 13 / 0.75);
+    color: var(--text);
+    font: 500 0.78rem var(--font);
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+
+  .hud-btn:hover {
+    border-color: var(--text-2);
+  }
+
+  .hud-btn svg {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+  }
+
+  .replay:not(.is-ready) .hud-btn {
+    visibility: hidden;
+  }
+
+  .t-pause,
+  .is-playing .t-play {
+    display: none;
+  }
+
+  .is-playing .t-pause {
+    display: inline;
   }
 
   .bl {
@@ -190,9 +270,14 @@ const { mode = "full", start } = Astro.props;
     display: grid;
   }
 
+  /* On failure only the error sentence speaks: no "Loading…" title, no data badge. */
+  .is-error .hud {
+    display: none;
+  }
+
   @media (max-width: 560px) {
-    .tr,
-    .br {
+    [data-clock],
+    .badge .long {
       display: none;
     }
   }
@@ -202,6 +287,11 @@ const { mode = "full", start } = Astro.props;
     display: grid;
     gap: 18px;
     margin-top: 18px;
+    transition: opacity 0.2s;
+  }
+
+  .controls[inert] {
+    opacity: 0.45;
   }
 
   .transport {
@@ -297,7 +387,7 @@ const { mode = "full", start } = Astro.props;
     height: 34px;
     padding: 0 14px;
     border-radius: 999px;
-    border: 1px solid var(--line-2);
+    border: 1px solid var(--line-control);
     background: transparent;
     color: var(--text-2);
     font: inherit;
