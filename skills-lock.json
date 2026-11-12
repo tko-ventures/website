@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "skills": {
+    "brand": {
+      "source": "viktor-com/designmaxx",
+      "sourceType": "github",
+      "skillPath": "skills/brand/SKILL.md",
+      "computedHash": "ed4cd2d93775462f910ab4543893f661519a1775c380c5c6939c062244e3542b"
+    },
+    "building-blocks": {
+      "source": "viktor-com/designmaxx",
+      "sourceType": "github",
+      "skillPath": "skills/building-blocks/SKILL.md",
+      "computedHash": "2cbc281d1d06557a7b17e349e0c0fde5adb9d4c42fdfe3374676b500c3169c91"
+    },
+    "design-review": {
+      "source": "viktor-com/designmaxx",
+      "sourceType": "github",
+      "skillPath": "skills/design-review/SKILL.md",
+      "computedHash": "8c043e341057f65b6072060aa7a2336d8136388361fa5417ff615f6136f15a51"
+    },
+    "infographic": {
+      "source": "viktor-com/designmaxx",
+      "sourceType": "github",
+      "skillPath": "skills/infographic/SKILL.md",
+      "computedHash": "646dd332ac6d933516dcc893b8df136d3e8e6b90419254dc7398bb179f87f815"
+    },
+    "prototype-ui": {
+      "source": "viktor-com/designmaxx",
+      "sourceType": "github",
+      "skillPath": "skills/prototype-ui/SKILL.md",
+      "computedHash": "a46e6722ed093d7d0591863e95d38839366a4d120ddabcc4d64969ea172fd3ae"
+    },
+    "visualize-ui": {
+      "source": "viktor-com/designmaxx",
+      "sourceType": "github",
+      "skillPath": "skills/visualize-ui/SKILL.md",
+      "computedHash": "17becee146fc9b925977e76dc4a49a000ecefab6c5d6be9f9e9535ed9e72da54"
+    }
+  }
+}
