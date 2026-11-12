@@ -2,8 +2,8 @@
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
-  // Set to the production domain once DNS points at Vercel.
-  site: "https://tko-ventures.vercel.app",
+  // Production domain; tko.ventures redirects here. Canonical and Open Graph URLs use it.
+  site: "https://www.tko.ventures",
   trailingSlash: "ignore",
   build: { format: "directory" },
 });

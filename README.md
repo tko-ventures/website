@@ -41,4 +41,4 @@ Every figure on the case study page comes from that repository's `docs/metrics.m
 
 ## Deploy
 
-Pushes to `main` deploy to production through Vercel's Git integration. Set `site` in `astro.config.mjs` to the custom domain once DNS points at Vercel, so canonical and Open Graph URLs use it.
+Pushes to `main` deploy to production through Vercel's Git integration, at https://www.tko.ventures (`tko.ventures` redirects there). `site` in `astro.config.mjs` is that domain, so canonical and Open Graph URLs use it.
