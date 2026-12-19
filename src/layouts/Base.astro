@@ -17,7 +17,7 @@ const here = Astro.url.pathname.replace(/\/$/, "") || "/";
 const nav = [
   { href: "/#capabilities", label: "Capabilities" },
   { href: "/#approach", label: "Approach" },
-  { href: "/work/basketball-game-analyzer/", label: "Case study" },
+  { href: "/#work", label: "Work" },
   { href: "/#contact", label: "Contact" },
 ];
 const year = new Date().getFullYear();
@@ -49,14 +49,21 @@ const year = new Date().getFullYear();
       <div class="wrap bar">
         <a href="/" class="brand" aria-label="TKO Ventures, home">
           <Logo />
-          <span>TKO <b>Ventures</b></span>
+          <span><b>TKO</b> Ventures</span>
         </a>
         <nav aria-label="Main">
           <ul>
             {
               nav.map((n) => (
                 <li>
-                  <a href={n.href} aria-current={here === n.href.replace(/\/$/, "") ? "page" : undefined}>
+                  <a
+                    href={n.href}
+                    aria-current={
+                      here === n.href.replace(/\/$/, "") || (n.href === "/#work" && here.startsWith("/work"))
+                        ? "page"
+                        : undefined
+                    }
+                  >
                     {n.label}
                   </a>
                 </li>
@@ -76,11 +83,12 @@ const year = new Date().getFullYear();
         <div class="foot-brand">
           <a href="/" class="brand" aria-label="TKO Ventures, home">
             <Logo size={22} />
-            <span>TKO <b>Ventures</b></span>
+            <span><b>TKO</b> Ventures</span>
           </a>
-          <p class="muted">Applied AI for the physical world.</p>
+          <p class="muted">Applied AI systems, measured against ground truth.</p>
         </div>
         <ul class="foot-links">
+          <li><a href="/work/anycourse/">Platform: anycourse</a></li>
           <li><a href="/work/basketball-game-analyzer/">Case study: basketball analyzer</a></li>
           <li><a href="mailto:hi@tko.ventures">hi@tko.ventures</a></li>
           <li><a href="https://github.com/tko-ventures" rel="noopener">GitHub</a></li>
@@ -113,9 +121,9 @@ const year = new Date().getFullYear();
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 7px;
     text-decoration: none;
-    font-weight: 500;
+    font-weight: 420;
     font-size: 1.05rem;
     letter-spacing: -0.01em;
     color: var(--text);

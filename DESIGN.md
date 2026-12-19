@@ -8,7 +8,7 @@ by the owner on 2026-11-12. Lines still marked (unconfirmed) need the owner's ye
 
 ## Product
 
-The public website of TKO Ventures, a small studio for applied AI: computer vision that turns real-world footage into measurements. Two pages: a home page and a case study of the basketball-game-analyzer pipeline. Readers are technical buyers and partners (club analysts, operators, engineers) who will check the numbers, plus investors skimming for credibility.
+The public website of TKO Ventures, a small venture studio for applied AI systems measured against ground truth. Three pages: a home page, the anycourse interactive learning platform page (`/work/anycourse/`), and a case study of the basketball-game-analyzer pipeline (`/work/basketball-game-analyzer/`). Readers are technical buyers, engineers and partners who will check the numbers, plus investors skimming for credibility.
 
 ## Principles
 
@@ -92,7 +92,10 @@ Headings use `text-wrap: balance`, paragraphs `text-wrap: pretty`.
 ## Imagery
 
 - Illustration is the product's own geometry: FIBA court lines, homography quads, tracks, detection brackets. Built in SVG or canvas from `src/lib/court.ts`, not drawn by hand.
-- The logo is `src/components/Logo.astro` (four corner brackets around a dot, `#ff6b1a`). It is the official mark. `assets/icon.svg` ("TV" on `#ea580c`) is a superseded placeholder from the first commit; never use it. Favicon `public/favicon.svg` puts it on a `#0a0b0d` rounded square. Show the wordmark "TKO **Ventures**" beside it, except in the header below 340px.
+- The logo is `src/components/Logo.astro`, the official mark since 2026-11-20: a T built from two blocks, a lintel resting on a post, for a studio that builds. On a 64-unit grid: lintel 50 × 18, post 18 × 26, a 4-unit gap, corner radius 3.5, `#ff6b1a`. It carries no product imagery on purpose: TKO Ventures is a venture studio, and the mark must fit whatever it builds next. The earlier marks (four brackets around a ball, the "T on target" monogram, and `assets/icon.svg` "TV") are retired. Never use them.
+- Lockup: mark, then "**TKO** Ventures" in Inter Tight, TKO 650 and Ventures 420, tracking -0.015em, one colour. The mark's ink is 1.7× the cap height, the gap 0.8× the cap height. In the header that is the 28px mark, a 7px gap and 1.05rem text; the wordmark is hidden below 340px.
+- Brand files, outlined (no font needed): `assets/brand/`. `tko-ventures-logo.svg` (dark grounds), `-on-light.svg`, `-stacked.svg`, `-stacked-on-light.svg`, `-white.svg` and `-black.svg` (one colour, for photos and print), `tko-ventures-mark.svg`, `tko-ventures-icon.svg` (the favicon), plus PNGs. Clear space round any lockup: the lintel's height at that size.
+- Favicon `public/favicon.svg` is the mark at 0.8 scale on a `#0a0b0d` square, radius 14, the same file as `assets/brand/tko-ventures-icon.svg`.
 - Social preview: `public/og.png`, a screenshot of the hero.
 - Third-party logos: none on the site today.
 
@@ -112,6 +115,7 @@ Headings use `text-wrap: balance`, paragraphs `text-wrap: pretty`.
 | Chip, tech name | `.tag` inside `.tags` | a bordered span |
 | Featured card | `.brackets` on a host with `border-radius: var(--radius)` and no `overflow: hidden` | brackets on a clipped host |
 | Court replay | `<CourtReplay mode="hero" \| "full">`; chips, title and labels are rendered at build time from `possessions.json` | another canvas |
+| anycourse diagram | `<AnycourseStage mode="compact" \| "full">`; SVG steps and metrics from `kafka/the-log` | a screenshot of a lesson |
 | Possession labels | `labelText()` in `src/lib/labels.ts` (plain words) | raw data keys like `high_pnr` |
 | Pixels-to-court figure | `<PixelsToCourt>` | a screenshot of it |
 | No line break | `<span class="nowrap">` (e.g. "fine-tuned" in headings) | `&nbsp;` hacks |
@@ -158,6 +162,14 @@ Headings use `text-wrap: balance`, paragraphs `text-wrap: pretty`.
 - **Do** measure alignment of sibling figures and captions; panels with different aspect ratios align by their tops.
 - **Do** keep translucency and blur for the sticky header only.
 - **Don't** use drop shadows; depth comes from `--bg` / `--bg-2` / `--surface` steps and hairlines.
+
+### Logo
+
+- **Do** use the files in `assets/brand/` or `Logo.astro`; **don't** retype the wordmark in a font. The files are outlined so they look the same everywhere.
+- **Don't** recolour, outline, rotate or add effects to the mark. It is the accent orange, or all white or all black on photos and in print. On the accent ground use the black version, never orange on orange.
+- **Don't** set "Ventures" heavier than "TKO". The name is TKO; Ventures is the descriptor.
+- **Don't** put product or sport imagery in the logo (court lines, a ball, detection brackets, a camera). Those belong to the case studies. The owner asked for a mark that is not about basketball, and no boxing or knockout reference either.
+- **Don't** set "TKO" as a loud display logotype in the header. Tried as cut-out block letters: it outweighed the navigation and crowded the phone header.
 
 ### Motion
 

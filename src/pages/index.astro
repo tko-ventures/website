@@ -5,22 +5,22 @@ import { keepLast } from "../lib/text";
 
 const loop = [
   {
-    k: "Perceive",
-    h: "See what the camera sees",
-    p: "Detection, segmentation, multi-object tracking, re-identification and reading text in the scene, on footage as it really is: moving cameras, cuts, occlusion, glare.",
-    tags: ["RF-DETR", "SAM 2.1", "BoT-SORT", "re-ID", "VLM readers"],
+    k: "Ground",
+    h: "Start from ground truth",
+    p: "A held-out game for computer vision; dumped config defaults, Docker labs and specification schemas for technical courses. Nothing ships from memory.",
+    tags: ["Gold sets", "Config dumps", "Docker labs"],
   },
   {
-    k: "Measure",
-    h: "Turn pixels into metres",
-    p: "Camera calibration and per-frame homography put every object on a real-world plane, with units, timestamps and identity, so the output can be counted, compared and audited.",
-    tags: ["Keypoints", "Homography", "Metric 2D", "Events"],
+    k: "Build",
+    h: "Measure every stage",
+    p: "Swappable pipeline layers under one config, or interactive SVG stages governed by the same geometry math the validator checks in Node.",
+    tags: ["Swappable backends", "Geometry math", "Z3 invariants"],
   },
   {
-    k: "Decide",
-    h: "Answer the question that was asked",
-    p: "Positions become the insight a person acts on: who was open, where space opened up, what changed between two periods. Each claim links back to the frames behind it.",
-    tags: ["Insights", "Review tools", "Reports"],
+    k: "Ship",
+    h: "Put a real tool in someone's hands",
+    p: "2D tactical replays coaches can scrub, and step-through courses with quizzes that load offline in 18 ms. Each claim traces back to evidence.",
+    tags: ["Review tools", "Offline PWA", "Case studies"],
   },
 ];
 
@@ -28,73 +28,141 @@ const principles = [
   {
     n: "01",
     h: "Ground truth before heuristics",
-    p: "We build a gold set first, with a held-out part scored once per milestone. Nothing lands in a pipeline layer without a before-and-after row against it.",
+    p: "We build a gold set or truth dump first, scored against real binaries, games or schemas. Nothing lands in a system without a measured check.",
   },
   {
     n: "02",
     h: "Every layer is swappable",
-    p: "Each stage is a backend behind one interface and one config. We compare a new detector, tracker or reader by its measured score, not by our opinion of it.",
+    p: "Each stage sits behind one interface and one config, whether a detector backend or a course subject. We compare changes by measured output, not opinion.",
   },
   {
     n: "03",
-    h: "Open weights, licences checked",
-    p: "Production runs on open-weight models fine-tuned on the client's own data. We check every licence before the first download, and closed APIs stay out of the per-frame path.",
+    h: "Open standards, licences checked",
+    p: "We build on open-weight models, plain ES modules and verified specifications. Every dependency and licence is checked before it enters production.",
   },
   {
     n: "04",
     h: "Show the capability early",
-    p: "A working end-to-end demo in days, labelled honestly as automatic and uncorrected. Then the slower work of measuring and improving it, layer by layer.",
+    p: "A working end-to-end demo in days, labelled honestly as simulated or provisional where it is. Then the slower work of proving and improving it, layer by layer.",
   },
   {
     n: "05",
     h: "Human time is the budget",
-    p: "Agents do the first pass on labelling and review. People correct only what is flagged, in sessions sized to their week. Each correction goes back into the training data.",
+    p: "AI agents run the first pass on labelling, drafting and review. People correct flagged cases and hold out the evaluation set. Every fix feeds the checks.",
   },
   {
     n: "06",
-    h: "Compute where it is cheapest",
-    p: "We run inference locally where we can and use per-second GPU rental for training and CUDA-only stages. We log the cost of every job, so the bill is never a surprise.",
+    h: "Speed and cost in the log",
+    p: "Inference runs locally where it fits, with per-second GPU rental for heavy stages and zero-dependency static builds on the web. Both latency and spend stay visible.",
   },
 ];
 
-const domains = [
-  { h: "Sport", p: "Positions, spacing, coverage and workload from broadcast or venue cameras." },
-  { h: "Venues and retail", p: "Flow, dwell and queueing measured on the floor plan rather than estimated." },
-  { h: "Industrial sites", p: "Zones, near-misses and throughput on lines and yards that already have cameras." },
-  { h: "Mobility", p: "Counts, trajectories and conflicts at junctions, platforms and car parks." },
+const anycourseStats = [
+  { dt: "Published subjects, 62 modules", dd: "7" },
+  { dt: "Interactive lessons, 2,480 steps", dd: "236" },
+  { dt: "Repeat lesson load (baseline 689 ms)", dd: "18 ms" },
+  { dt: "Check pass across 385 routes (from 607 s)", dd: "4.2 s" },
+];
+
+const basketballStats = [
+  { dt: "HOTA on the held-out game, baseline", dd: "0.648" },
+  { dt: "Track fragments after SAM 2.1", dd: "752 → 190" },
+  { dt: "Re-ID across camera cuts; chance is 27%", dd: "87%" },
+  { dt: "GPU spend for the gold-set prefill", dd: "$3.60" },
 ];
 ---
 
 <Base
-  title="TKO Ventures · Applied AI for the physical world"
-  description="TKO Ventures builds applied AI that turns cameras into measurements: computer vision systems that track, map and explain what happens in the real world."
+  title="TKO Ventures · Applied AI studio"
+  description="TKO Ventures builds applied AI systems measured against ground truth: computer vision for sport and the anycourse interactive learning platform."
 >
   <section class="hero">
     <div class="wrap">
       <div class="hero-copy">
-        <span class="eyebrow">Applied AI · Computer vision</span>
-        <h1>Applied AI that turns cameras into <em>measurements</em>.</h1>
+        <span class="eyebrow">Applied AI studio</span>
+        <h1>Applied AI that builds <em>measured</em> systems.</h1>
         <p class="lede">
-          TKO Ventures builds AI for the physical world. We take footage you already have and turn it into
-          structured, measured data: who was where, when, and what it means. Every system we ship is
-          evaluated against ground truth.
+          TKO Ventures is a small studio building two systems: an interactive learning platform where AI agents
+          author and verify technical courses, and a computer vision pipeline that puts broadcast basketball onto
+          a 2D&nbsp;court.
         </p>
         <div class="cta">
-          <a class="btn btn-primary" href="/work/basketball-game-analyzer/">
-            Read the case study <span class="arrow" aria-hidden="true">→</span>
+          <a class="btn btn-primary" href="#work">
+            See what we build <span class="arrow" aria-hidden="true">→</span>
           </a>
-          <a class="btn btn-ghost" href="#approach">How we work</a>
+          <a class="btn btn-ghost" href="https://anycourse.tko.ventures/" rel="noopener">Open anycourse</a>
         </div>
       </div>
 
       <div class="hero-visual">
         <CourtReplay mode="hero" start="q1-0842-high-pnr" />
         <p class="hero-note muted">
-          A 2D court view of the kind our basketball pipeline produces from broadcast video. Dashed lines join
-          each attacker to his nearest defender, and the green ring marks the most open attacker. These
-          possessions are simulated.{" "}
-          <a href="/work/basketball-game-analyzer/#replay">Explore all eight</a>.
+          2D court tracking from our basketball pipeline (simulated possessions;{" "}
+          <a href="/work/basketball-game-analyzer/#replay">explore all eight</a>). For interactive technical
+          courses, see <a href="/work/anycourse/">anycourse</a>.
         </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="work">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Work</span>
+        <h2>Two active builds.</h2>
+        <p>Both are built in the open with explicit ground truth, reproducible checks and measured performance.</p>
+      </div>
+
+      <div class="work-grid">
+        <a class="work-card brackets" href="/work/anycourse/">
+          <div class="work-top">
+            <div class="tags">
+              <span class="tag">Live platform</span>
+              <span class="tag">Interactive SVG</span>
+            </div>
+            <h3>anycourse</h3>
+            <p class="work-lede">
+              Step-through technical courses across Kafka, GCP, Kubernetes, Caching, Databases, Unix and UCP. AI
+              agents author lessons verified by geometry validators, live Docker labs and&nbsp;Z3 invariants.
+            </p>
+          </div>
+          <dl class="work-stats">
+            {
+              anycourseStats.map((s) => (
+                <div>
+                  <dt>{s.dt}</dt>
+                  <dd class="mono">{s.dd}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <span class="work-link">Explore anycourse <span aria-hidden="true">→</span></span>
+        </a>
+
+        <a class="work-card" href="/work/basketball-game-analyzer/">
+          <div class="work-top">
+            <div class="tags">
+              <span class="tag">Computer vision</span>
+              <span class="tag">Case study</span>
+            </div>
+            <h3>Basketball game analyzer</h3>
+            <p class="work-lede">
+              An offline pipeline that maps broadcast PLK basketball onto a 28 × 15 m FIBA court with team,
+              identity and jersey number, scored against a held-out&nbsp;game.
+            </p>
+          </div>
+          <dl class="work-stats">
+            {
+              basketballStats.map((s) => (
+                <div>
+                  <dt>{s.dt}</dt>
+                  <dd class="mono">{s.dd}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <span class="work-link">Read the case study <span aria-hidden="true">→</span></span>
+        </a>
       </div>
     </div>
   </section>
@@ -102,11 +170,11 @@ const domains = [
   <section class="section" id="capabilities">
     <div class="wrap">
       <div class="section-head">
-        <span class="eyebrow">What we build</span>
-        <h2>From pixels to decisions, end to end.</h2>
+        <span class="eyebrow">Capabilities</span>
+        <h2>Ground truth, checks, and the interface.</h2>
         <p>
-          Most of the value in a camera feed is lost between the model and the person who needs an answer.
-          We build the whole path: data, models, evaluation, and the screen someone actually uses.
+          Whether the input is a broadcast camera or a software specification, we build the whole path from
+          empirical truth data to the interface a person&nbsp;uses.
         </p>
       </div>
       <ol class="loop">
@@ -139,20 +207,18 @@ const domains = [
       </div>
       <div class="vehicle-copy">
         <p>
-          TKO Ventures is how we take an applied AI idea from a hunch to a measured system. We pick problems
-          where the evidence is already on camera and the people involved have a real decision to make: a coach
-          preparing for next week, an operator planning a shift, an engineer looking for the cause of a failure.
+          We pick problems with verifiable evidence and build the full system alongside the people who use it:
+          coaches preparing for opponents, engineers learning distributed systems, operators measuring
+          real-world&nbsp;sites.
         </p>
         <p>
-          We work with the people who own the problem. We build the full system in the open, with its gold set,
-          metrics and costs kept alongside the code, and we grow the projects that hold up into products. Senior
-          engineering and AI agents work side by side, which keeps the team small, the loop fast and the
-          paperwork honest.
+          Senior engineering and AI agents work side by side, keeping gold sets, invariants, metrics and costs in
+          the repository so every claim can be checked from a&nbsp;command.
         </p>
         <ul class="facts">
-          <li><span class="mono">Model</span>Venture studio: build, measure, then spin out or partner</li>
-          <li><span class="mono">Focus</span>Computer vision and spatial data from real-world footage</li>
-          <li><span class="mono">Working style</span>Gold set first, every number reproducible from a config</li>
+          <li><span class="mono">Model</span>Venture studio: build, measure, then spin out or operate</li>
+          <li><span class="mono">Domains</span>Computer vision for sport & sites; agent-checked learning platforms</li>
+          <li><span class="mono">Method</span>Gold sets, Z3 invariants and reproducible benchmarks in the repo</li>
         </ul>
       </div>
     </div>
@@ -163,7 +229,7 @@ const domains = [
       <div class="section-head">
         <span class="eyebrow">Approach</span>
         <h2>How we build things that hold up.</h2>
-        <p>Six rules we follow on every project. Each one exists because ignoring it once cost us time.</p>
+        <p>Six rules we follow on every project. Each one exists because ignoring it once cost us&nbsp;time.</p>
       </div>
       <div class="principles">
         {
@@ -179,78 +245,13 @@ const domains = [
     </div>
   </section>
 
-  <section class="section" id="work">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="eyebrow">Case study</span>
-        <h2>Reading a basketball game from the TV camera.</h2>
-      </div>
-      <a class="case brackets" href="/work/basketball-game-analyzer/">
-        <div class="case-copy">
-          <div class="tags">
-            <span class="tag">Sports analytics</span>
-            <span class="tag">Multi-object tracking</span>
-            <span class="tag">Court homography</span>
-          </div>
-          <p class="case-lede">
-            An offline pipeline that takes broadcast footage of Polish top-league basketball and puts every player
-            on a 28 × 15 m court, with team, identity and jersey number. It started from public models. The court
-            model is now being fine-tuned hall by hall, and every step is scored against a gold set with a held-out&nbsp;game.
-          </p>
-          <span class="case-link">Read the case study <span aria-hidden="true">→</span></span>
-        </div>
-        <dl class="case-stats">
-          <div>
-            <dt>HOTA on the held-out game, baseline</dt>
-            <dd class="mono">0.648</dd>
-          </div>
-          <div>
-            <dt>Track fragments after SAM 2.1</dt>
-            <dd class="mono">752 → 190</dd>
-          </div>
-          <div>
-            <dt>Re-ID across camera cuts; chance is 27%</dt>
-            <dd class="mono">87%</dd>
-          </div>
-          <div>
-            <dt>GPU spend for the gold-set prefill</dt>
-            <dd class="mono">$3.60</dd>
-          </div>
-        </dl>
-      </a>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="eyebrow">Where it applies</span>
-        <h2>Same building blocks, other floors.</h2>
-        <p>
-          Detect, track, map to a plane, explain. The toolkit behind the basketball work carries over to any
-          place where a fixed or moving camera watches people or objects on a known surface.
-        </p>
-      </div>
-      <ul class="domains">
-        {
-          domains.map((d) => (
-            <li>
-              <h3>{d.h}</h3>
-              <p>{keepLast(d.p)}</p>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
-
   <section class="section contact" id="contact">
     <div class="wrap contact-inner">
       <span class="eyebrow">Contact</span>
-      <h2>Have footage and a question it should answer?</h2>
+      <h2>Working on a problem with measurable ground truth?</h2>
       <p class="lede">
-        Tell us what the camera sees and what decision you need to make. We will tell you honestly whether
-        today's models can get you there and what a first measured version would take.
+        Tell us what you are trying to build or measure. We will tell you honestly what today's tools can prove
+        and what a first working version would&nbsp;take.
       </p>
       <div class="cta">
         <a class="btn btn-primary" href="mailto:hi@tko.ventures">
@@ -308,6 +309,99 @@ const domains = [
     margin-top: 14px;
     font-size: 0.9rem;
     max-width: 60em;
+  }
+
+  .work-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .work-card {
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    gap: 24px;
+    padding: clamp(26px, 3.4vw, 36px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .work-card:first-child {
+    background:
+      radial-gradient(420px 220px at 100% 100%, rgb(255 107 26 / 0.1), transparent 70%),
+      var(--surface);
+  }
+
+  .work-card:hover {
+    color: var(--text);
+    border-color: var(--line-2);
+    transform: translateY(-2px);
+  }
+
+  .work-top {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+  }
+
+  .work-top h3 {
+    font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+    letter-spacing: -0.025em;
+  }
+
+  .work-lede {
+    color: var(--text-2);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .work-stats {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .work-stats div {
+    background: var(--bg-2);
+    padding: 14px 16px;
+    display: grid;
+    gap: 4px;
+    align-content: start;
+  }
+
+  .work-stats dt {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+
+  .work-stats dd {
+    margin: 0;
+    font-size: clamp(1.1rem, 3.6vw, 1.35rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    order: -1;
+    white-space: nowrap;
+  }
+
+  .work-link {
+    color: var(--accent-2);
+    font-weight: 550;
+  }
+
+  @media (max-width: 900px) {
+    .work-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   /* Loop */
@@ -452,126 +546,6 @@ const domains = [
 
   @media (max-width: 620px) {
     .principles {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  /* Case */
-  .case {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr;
-    gap: 40px;
-    padding: clamp(28px, 4vw, 48px);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background:
-      radial-gradient(500px 260px at 100% 100%, rgb(255 107 26 / 0.1), transparent 70%),
-      var(--surface);
-    text-decoration: none;
-    color: var(--text);
-    transition: border-color 0.2s, transform 0.2s;
-  }
-
-  .case:hover {
-    color: var(--text);
-    border-color: var(--line-2);
-    transform: translateY(-2px);
-  }
-
-  .case-copy {
-    display: grid;
-    gap: 22px;
-    align-content: start;
-  }
-
-  .case-lede {
-    font-size: 1.2rem;
-    line-height: 1.5;
-    color: var(--text-2);
-  }
-
-  .case-link {
-    color: var(--accent-2);
-    font-weight: 550;
-  }
-
-  .case-stats {
-    margin: 0;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1px;
-    background: var(--line);
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-    border: 1px solid var(--line);
-    align-self: start;
-  }
-
-  .case-stats div {
-    background: var(--bg-2);
-    padding: 18px;
-    display: grid;
-    gap: 6px;
-    align-content: start;
-  }
-
-  .case-stats dt {
-    font-size: 0.82rem;
-    color: var(--muted);
-    line-height: 1.35;
-  }
-
-  .case-stats dd {
-    margin: 0;
-    font-size: clamp(1.15rem, 4.6vw, 1.45rem);
-    white-space: nowrap;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    order: -1;
-  }
-
-  @media (max-width: 900px) {
-    .case {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  /* Domains */
-  .domains {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 18px;
-  }
-
-  .domains li {
-    display: grid;
-    gap: 10px;
-    align-content: start;
-    padding-top: 18px;
-    border-top: 2px solid var(--line-2);
-  }
-
-  .domains li:first-child {
-    border-top-color: var(--accent);
-  }
-
-  .domains p {
-    color: var(--text-2);
-    font-size: 0.98rem;
-  }
-
-  @media (max-width: 900px) {
-    .domains {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 28px 18px;
-    }
-  }
-
-  @media (max-width: 520px) {
-    .domains {
       grid-template-columns: 1fr;
     }
   }
