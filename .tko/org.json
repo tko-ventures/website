@@ -1,0 +1,29 @@
+{
+  "repo": "tko-ventures/website",
+  "readFirst": ["AGENTS.md", "DESIGN.md"],
+  "checks": ["pnpm build"],
+  "requiredCiChecks": ["build", "lander-policy-preview"],
+  "lander": {
+    "autoMergeMinor": true,
+    "mergeMethod": "squash",
+    "maxFiles": 3,
+    "maxLines": 100,
+    "protectedPaths": [
+      "package.json",
+      "pnpm-lock.yaml",
+      "astro.config.*",
+      "tsconfig.json",
+      "DESIGN.md",
+      "AGENTS.md",
+      "src/styles/**",
+      "src/layouts/**",
+      "src/pages/**",
+      "src/components/**",
+      "public/**",
+      "assets/**",
+      ".github/**",
+      "scripts/**",
+      ".tko/**"
+    ]
+  }
+}

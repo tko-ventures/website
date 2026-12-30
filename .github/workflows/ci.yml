@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Production build
+        run: pnpm build
+
+  lander-policy-preview:
+    name: lander-policy-preview
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Evaluate minor-PR auto-merge eligibility
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PR_LABELS_JSON: ${{ toJson(github.event.pull_request.labels.*.name) }}
+        run: |
+          python3 - <<'PY'
+          import fnmatch, json, os, re, subprocess
+          from pathlib import Path
+
+          cfg = json.loads(Path(".tko/org.json").read_text(encoding="utf-8"))
+          lander = cfg.get("lander", {})
+          base_ref = os.environ["BASE_REF"]
+          labels = set(json.loads(os.environ.get("PR_LABELS_JSON", "[]")))
+          blocking = labels & {"needs-tomek", "needs-human-eye", "do-not-merge", "major-change"}
+
+          out = subprocess.check_output(["git", "diff", "--numstat", f"origin/{base_ref}...HEAD"], text=True)
+          files, lines = [], 0
+          for row in out.splitlines():
+              if not row.strip():
+                  continue
+              add, rem, path = row.split("\t", 2)
+              files.append(path)
+              if add.isdigit():
+                  lines += int(add)
+              if rem.isdigit():
+                  lines += int(rem)
+
+          def matches_glob(path: str, pat: str) -> bool:
+              p, g = path.lstrip("./"), pat.lstrip("./")
+              if "**" not in g:
+                  return fnmatch.fnmatchcase(p, g)
+              rx = re.escape(g).replace(r"\*\*/", "(?:.*/)?").replace(r"\*\*", ".*").replace(r"\*", "[^/]*").replace(r"\?", "[^/]")
+              return re.fullmatch(rx, p) is not None
+
+          protected = lander.get("protectedPaths", [])
+          hits = [f for f in files if any(matches_glob(f, pat) for pat in protected)]
+
+          reasons = []
+          if not lander.get("autoMergeMinor", False):
+              reasons.append("autoMergeMinor is disabled")
+          if blocking:
+              reasons.append(f"blocking labels: {', '.join(sorted(blocking))}")
+          if len(files) > int(lander.get("maxFiles", 3)):
+              reasons.append(f"files ({len(files)}) > maxFiles ({lander.get('maxFiles', 3)})")
+          if lines > int(lander.get("maxLines", 100)):
+              reasons.append(f"lines ({lines}) > maxLines ({lander.get('maxLines', 100)})")
+          if hits:
+              reasons.append(f"protected paths: {', '.join(hits)}")
+
+          verdict = {
+              "minorAutoMergeEligible": not reasons,
+              "files": len(files),
+              "lines": lines,
+              "reasons": reasons,
+          }
+          print(json.dumps(verdict, indent=2))
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              status = "Eligible for minor auto-merge" if not reasons else "Requires Tomek approval (`needs-tomek`)"
+              Path(summary_path).write_text(
+                  f"### Lander Policy Preview\n\n- **Verdict:** {status}\n- **Changed:** {len(files)} file(s), {lines} line(s)\n- **Reasons:** {', '.join(reasons) or 'none'}\n",
+                  encoding="utf-8",
+              )
+          PY
